@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login · MECCO Warehouse Management System</title>
+</head>
+<body>
+
+<!-- Login Container -->
+<div class="login-wrapper">
+  <!-- Background Elements -->
+  <div class="login-bg">
+    <div class="login-grid"></div>
+    <div class="login-orb login-orb--1"></div>
+    <div class="login-orb login-orb--2"></div>
+  </div>
+
+  <!-- Login Card -->
+  <div class="login-card">
+    <!-- Header -->
+    <div class="login-card__header">
+      <a href="#" class="login-logo">
+        <div style="
+          background: #1565C0;
+          border-radius: 8px;
+          padding: 10px 16px;
+          display: inline-block;
+        ">
+          <div style="
+            border: 2px solid #fff;
+            border-radius: 6px;
+            padding: 8px 14px;
+            display: inline-block;
+          ">
+            <span style="
+              font-family: 'Arial', sans-serif;
+              font-size: 24px;
+              font-weight: 700;
+              color: #fff;
+              letter-spacing: 2px;
+              line-height: 1;
+              display: block;
+            ">MECCO</span>
+          </div>
+        </div>
+      </a>
+      <h1 class="login-title">Warehouse Login</h1>
+      <p class="login-subtitle">Access your warehouse management system</p>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <!-- Error Alert -->
+      <div *ngIf="error" class="login-alert login-alert--error">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        {{ error }}
+      </div>
+
+      <!-- Username Field -->
+      <div class="login-field">
+        <label for="username" class="login-label">Username</label>
+        <div class="login-input-group">
+          <svg class="login-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <input
+            type="text"
+            id="username"
+            formControlName="username"
+            class="login-input"
+            [class.login-input--error]="submitted && f['username'].errors"
+            placeholder="hassan.juma"
+            autocomplete="username"
+          />
+        </div>
+        <span *ngIf="submitted && f['username'].errors" class="login-error-text">
+          <span *ngIf="f['username'].errors['required']">Username is required</span>
+          <span *ngIf="f['username'].errors['minlength']">Username must be at least 3 characters</span>
+        </span>
+      </div>
+
+      <!-- Password Field -->
+      <div class="login-field">
+        <div class="login-field-header">
+          <label for="password" class="login-label">Password</label>
+          <a href="#" (click)="navigateToForgotPassword(); $event.preventDefault()" class="login-link">Forgot?</a>
+        </div>
+        <div class="login-input-group">
+          <svg class="login-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            class="login-input"
+            [class.login-input--error]="submitted && f['password'].errors"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            (click)="togglePasswordVisibility()"
+            class="login-input-toggle"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            <svg *ngIf="!showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg *ngIf="showPassword" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+        <span *ngIf="submitted && f['password'].errors" class="login-error-text">
+          <span *ngIf="f['password'].errors['required']">Password is required</span>
+          <span *ngIf="f['password'].errors['minlength']">Password must be at least 6 characters</span>
+        </span>
+      </div>
+
+      <!-- Remember Me -->
+      <div class="login-checkbox">
+        <input
+          type="checkbox"
+          id="rememberMe"
+          formControlName="rememberMe"
+          class="login-checkbox-input"
+        />
+        <label for="rememberMe" class="login-checkbox-label">Remember me</label>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="login-btn login-btn--primary"
+        [disabled]="loading"
+      >
+        <span *ngIf="!loading">Sign In</span>
+        <span *ngIf="loading" class="login-loader">
+          <span class="login-loader-ring"></span>
+          Signing in...
+        </span>
+      </button>
+
+     
+    </form>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <p class="login-footer-text">
+        © 2026 MECCO. Keep your credentials secure.
+      </p>
+    </div>
+  </div>
+
+  <!-- Side Benefits (Desktop) -->
+  <div class="login-benefits">
+    <div class="login-benefit">
+      <svg class="login-benefit-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+      </svg>
+      <h3>Real-time Inventory</h3>
+      <p>Track stock levels across all facilities instantly</p>
+    </div>
+    <div class="login-benefit">
+      <svg class="login-benefit-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="1" y="3" width="15" height="13"></rect>
+        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+      </svg>
+      <h3>Logistics Control</h3>
+      <p>Manage shipments and deliveries efficiently</p>
+    </div>
+    <div class="login-benefit">
+      <svg class="login-benefit-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+        <polyline points="12 6 12 12 16 14"></polyline>
+      </svg>
+      <h3>24/7 Access</h3>
+      <p>Monitor operations anytime, anywhere</p>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

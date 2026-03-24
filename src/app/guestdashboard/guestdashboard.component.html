@@ -1,0 +1,279 @@
+<!-- ╔══════════════════════════════════════════════════╗
+     ║  MECCO WAREHOUSE — GUEST DASHBOARD             ║
+     ║  Angular Component Template                     ║
+     ╚══════════════════════════════════════════════════╝ -->
+
+<!-- ░░ HEADER ░░ -->
+<header class="mw-header" [class.mw-header--scrolled]="isScrolled">
+  <div class="mw-header__inner">
+
+    <!-- Logo -->
+    <a class="mw-logo" href="#">
+      <div class="mw-logo__mark">
+        <div style="
+          background:#1565C0;
+          border-radius:8px;
+          padding:10px 16px;
+          display:inline-block;
+          position:relative;
+        ">
+          <div style="
+            border:2px solid #fff;
+            border-radius:6px;
+            padding:8px 14px;
+            display:inline-block;
+          ">
+            <span style="
+              font-family: 'Arial', sans-serif;
+              font-size: 28px;
+              font-weight: 700;
+              color: #fff;
+              letter-spacing: 2px;
+              line-height: 1;
+              display: block;
+            ">MECCO</span>
+          </div>
+        </div>
+      </div>
+    </a>
+
+    <!-- Desktop Nav -->
+   
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+&nbsp;
+    <!-- CTA -->
+    <div class="mw-header__cta">
+      <a class="mw-btn mw-btn--login" href="/login">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+          <polyline points="10 17 15 12 10 7"/>
+          <line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+        Login
+      </a>
+      
+    </div>
+
+  </div>
+</header>
+
+
+<!-- ░░ HERO ░░ -->
+<section class="mw-hero">
+  <div class="mw-hero__bg">
+    <div class="mw-hero__grid"></div>
+    <div class="mw-hero__orb mw-hero__orb--1"></div>
+    <div class="mw-hero__orb mw-hero__orb--2"></div>
+    <div class="mw-hero__orb mw-hero__orb--3"></div>
+    <!-- Diagonal rule -->
+    <div class="mw-hero__slash"></div>
+  </div>
+
+  <div class="mw-container mw-hero__layout">
+    <div class="mw-hero__content">
+      <div class="mw-pill mw-pill--live">
+        <span class="mw-pulse"></span>
+        System Online · All Facilities Operational
+      </div>
+
+      <h1 class="mw-hero__title">
+        <em class="mw-hero__accent">MECCO</em><br>
+        <em class="mw-hero__accent">Warehouse Management</em><br>
+        <em class="mw-hero__accent">System</em>
+      </h1>
+
+      <p class="mw-hero__desc">
+        Real-time visibility across all Mecco facilities — inventory, logistics, and operations at your fingertips.
+      </p>
+
+      <!-- <div class="mw-hero__actions">
+        <a class="mw-btn mw-btn--primary" href="#search">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          Search Inventory
+        </a> -->
+        <!-- <a class="mw-btn mw-btn--outline" href="#overview">Explore Overview</a> -->
+      </div>
+    </div>
+
+    <!-- Floating KPI Card -->
+    <div class="mw-hero__card">
+      <div class="mw-kpi-card">
+        <div class="mw-kpi-card__header">
+          <div class="mw-kpi-card__dots">
+            <span class="dot dot--g"></span>
+            <span class="dot dot--y"></span>
+            <span class="dot dot--r"></span>
+          </div>
+          <span class="mw-kpi-card__label">Live Dashboard · Now</span>
+          <span class="mw-live-badge">LIVE</span>
+        </div>
+        <div class="mw-kpi-card__body">
+          <div class="mw-kpi-row" *ngFor="let k of heroKpis">
+            <div class="mw-kpi-row__info">
+              <span class="mw-kpi-row__val">{{ k.value }}</span>
+              <span class="mw-kpi-row__name">{{ k.label }}</span>
+            </div>
+            <div class="mw-kpi-row__track">
+              <div class="mw-kpi-row__fill" [style.width]="k.pct + '%'" [style.background]="k.color"></div>
+            </div>
+            <span class="mw-kpi-row__pct">{{ k.pct }}%</span>
+          </div>
+        </div>
+        <div class="mw-kpi-card__footer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Updated 2 min ago
+        </div>
+      </div>
+    </div>
+  
+</section>
+
+
+
+<!-- ░░ WAREHOUSE LOCATIONS ░░ -->
+<section class="mw-section mw-section--light" id="locations">
+  <div class="mw-container">
+    <div class="mw-section__head">
+      <span class="mw-eyebrow">Facilities</span>
+      <h2 class="mw-section__title">Warehouse Locations</h2>
+      <p class="mw-section__sub">Five strategically positioned facilities ensuring seamless regional distribution.</p>
+    </div>
+
+    <div class="mw-locations">
+      <div class="mw-location" *ngFor="let loc of locations; let i = index" [style.animation-delay]="(i * 60) + 'ms'">
+        <div class="mw-location__pin">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <div class="mw-location__info">
+          <h3>{{ loc.name }}</h3>
+          <p>{{ loc.address }}</p>
+          <div class="mw-location__tags">
+            <span class="mw-tag">{{ loc.size }}</span>
+            <span class="mw-tag mw-tag--status" [class.mw-tag--active]="loc.status === 'Active'" [class.mw-tag--maint]="loc.status === 'Maintenance'">
+              {{ loc.status }}
+            </span>
+          </div>
+        </div>
+        <div class="mw-location__cap">
+          <div class="mw-location__cap-head">
+            <span>Capacity</span>
+            <strong>{{ loc.capacity }}%</strong>
+          </div>
+          <div class="mw-cap-track">
+            <div class="mw-cap-fill"
+                 [style.width]="loc.capacity + '%'"
+                 [class.mw-cap-fill--warn]="loc.capacity > 85"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+    
+
+<!--  -->
+
+
+
+<!-- ░░ FOOTER ░░ -->
+<footer class="mw-footer">
+  <div class="mw-footer__top">
+    <div class="mw-container">
+      <div class="mw-footer__grid">
+
+        <!-- Brand col -->
+        <div class="mw-footer__brand">
+          <a class="mw-logo mw-logo--footer" href="#">
+            <div class="mw-logo__mark">
+            </div>
+           
+          </a>
+          <div style="
+            background:#1565C0;
+            border-radius:8px;
+            padding:10px 16px;
+            display:inline-block;
+            position:relative;
+          ">
+            <div style="
+              border:2px solid #fff;
+              border-radius:6px;
+              padding:8px 14px;
+              display:inline-block;
+            ">
+              <span style="
+                font-family: 'Arial', sans-serif;
+                font-size:24px;
+                font-weight:700;
+                color:#fff;
+                letter-spacing:2px;
+                line-height:1;
+                display:block;
+              ">MECCO</span>
+            </div>
+          </div>
+          <br><br>
+          <!-- <p class="mw-footer__desc">Intelligent warehouse management for modern logistics operations across East Africa.</p> -->
+          <div class="mw-socials">
+            <a class="mw-social" href="#" aria-label="LinkedIn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+                <rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>
+              </svg>
+            </a>
+            <a class="mw-social" href="#" aria-label="X / Twitter">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>
+              </svg>
+            </a>
+            <a class="mw-social" href="#" aria-label="Facebook">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              </svg>
+            </a>
+            <a class="mw-social" href="#" aria-label="YouTube">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>
+                <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Link cols -->
+        <div class="mw-footer__col" *ngFor="let col of footerCols">
+          <h4 class="mw-footer__col-title">{{ col.title }}</h4>
+          <ul>
+            <li *ngFor="let lnk of col.links">
+              <a href="{{ lnk.href }}">{{ lnk.label }}</a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <div class="mw-footer__bottom">
+    <div class="mw-container">
+      <span>© {{ year }} Mwananchi Engineering and Contracting Company Limited. All rights reserved.</span>
+      <span class="mw-footer__byline">Built for operational excellence.</span>
+    </div>
+  </div>
+</footer>

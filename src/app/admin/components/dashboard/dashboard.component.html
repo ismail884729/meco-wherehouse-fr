@@ -1,0 +1,148 @@
+<div class="dashboard-container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p>Welcome to your warehouse management system</p>
+    </div>
+    <div class="dashboard-date">
+      📅 {{ 'now' | date: 'fullDate' }}
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    <div *ngFor="let card of statCards" [ngClass]="getStatCardClass(card)" class="stat-card">
+      <div class="stat-card__header">
+        <span class="stat-card__icon">{{ card.icon }}</span>
+        <span class="stat-card__trend" [ngClass]="'trend-' + card.trend">
+          {{ card.trend === 'up' ? '📈' : card.trend === 'down' ? '📉' : '➡️' }}
+        </span>
+      </div>
+      <div class="stat-card__body">
+        <h3 class="stat-card__label">{{ card.label }}</h3>
+        <p class="stat-card__value">{{ card.value }}</p>
+        <p class="stat-card__change">{{ card.change }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Health and Quick Stats -->
+  <div class="system-stats">
+    <!-- System Health -->
+    <div class="health-card">
+      <h3>System Health</h3>
+      <div class="health-meter">
+        <div class="health-circle" [ngClass]="getSystemHealthColor()">
+          <span class="health-value">{{ systemHealth }}%</span>
+        </div>
+      </div>
+      <p class="health-status">✅ All systems operational</p>
+    </div>
+
+    <!-- Uptime -->
+    <div class="uptime-card">
+      <h3>Uptime</h3>
+      <div class="uptime-value">{{ uptime }}%</div>
+      <p class="uptime-status">{{ getUptimeStatus() }}</p>
+      <div class="uptime-details">
+        <span>Last 30 days average</span>
+      </div>
+    </div>
+
+    <!-- Last Backup -->
+    <div class="backup-card">
+      <h3>Last Backup</h3>
+      <div class="backup-time">{{ getLastBackupTime() }}</div>
+      <p class="backup-status">✅ Backup successful</p>
+      <button class="backup-btn">🔄 Backup Now</button>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <h2>Quick Actions</h2>
+    <div class="actions-grid">
+      <a routerLink="/admin/users" class="action-card">
+        <span class="action-icon">👥</span>
+        <h4>Add User</h4>
+        <p>Create new user account</p>
+      </a>
+      <a routerLink="/admin/warehouses" class="action-card">
+        <span class="action-icon">🏭</span>
+        <h4>New Warehouse</h4>
+        <p>Register new warehouse</p>
+      </a>
+      <a routerLink="/admin/items" class="action-card">
+        <span class="action-icon">📦</span>
+        <h4>Add Item</h4>
+        <p>Create inventory item</p>
+      </a>
+      <a routerLink="/admin/settings" class="action-card">
+        <span class="action-icon">⚙️</span>
+        <h4>Settings</h4>
+        <p>Configure system</p>
+      </a>
+    </div>
+  </div>
+
+  <!-- Activity Log -->
+  <div class="activity-section">
+    <div class="activity-header">
+      <h2>Recent Activity</h2>
+      <a href="#view-all" class="view-all">View All →</a>
+    </div>
+
+    <div class="activity-log">
+      <div *ngFor="let log of activityLogs" class="activity-item">
+        <div class="activity-icon">{{ log.icon }}</div>
+        <div class="activity-content">
+          <p class="activity-action">{{ log.action }}</p>
+          <p class="activity-meta">by <span>{{ log.user }}</span> · {{ getTimeAgo(log.timestamp) }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Performance Metrics -->
+  <div class="metrics-section">
+    <h2>Performance Metrics</h2>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <h4>API Response Time</h4>
+        <p class="metric-value">245<span class="metric-unit">ms</span></p>
+        <div class="metric-bar">
+          <div class="metric-fill" style="width: 45%"></div>
+        </div>
+        <p class="metric-label">Average</p>
+      </div>
+
+      <div class="metric-card">
+        <h4>Database Health</h4>
+        <p class="metric-value">98<span class="metric-unit">%</span></p>
+        <div class="metric-bar">
+          <div class="metric-fill" style="width: 98%"></div>
+        </div>
+        <p class="metric-label">Optimal</p>
+      </div>
+
+      <div class="metric-card">
+        <h4>Server Load</h4>
+        <p class="metric-value">34<span class="metric-unit">%</span></p>
+        <div class="metric-bar">
+          <div class="metric-fill" style="width: 34%"></div>
+        </div>
+        <p class="metric-label">Normal</p>
+      </div>
+
+      <div class="metric-card">
+        <h4>Cache Hit Rate</h4>
+        <p class="metric-value">87<span class="metric-unit">%</span></p>
+        <div class="metric-bar">
+          <div class="metric-fill" style="width: 87%"></div>
+        </div>
+        <p class="metric-label">Excellent</p>
+      </div>
+    </div>
+  </div>
+</div>

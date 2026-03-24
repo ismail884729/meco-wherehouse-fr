@@ -1,0 +1,41 @@
+<div class="unauthorized-container">
+  <div class="error-content">
+    <div class="error-icon">
+      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="60" cy="60" r="55" stroke="#dc3545" stroke-width="3" fill="none"/>
+        <path d="M60 30V70" stroke="#dc3545" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="60" cy="85" r="3" fill="#dc3545"/>
+      </svg>
+    </div>
+    
+    <h1>Access Denied</h1>
+    <h2>Unauthorized</h2>
+    
+    <p class="error-message">
+      You do not have permission to access this resource. Your current role does not grant you access to this page.
+    </p>
+    
+    <div class="error-details">
+      <p class="detail-item">
+        <strong>Error Code:</strong> 403 - Forbidden
+      </p>
+      <p class="detail-item">
+        <strong>Reason:</strong> Invalid role or insufficient permissions
+      </p>
+    </div>
+    
+    <div class="action-buttons">
+      <button class="btn btn-primary" (click)="goBack()">
+        <span>← Go to Dashboard</span>
+      </button>
+      <button class="btn btn-secondary" (click)="goHome()">
+        <span>Go to Home</span>
+      </button>
+    </div>
+    
+    <p class="footer-text">
+      If you believe this is a mistake, please contact an administrator.<br/>
+      © {{ currentYear }} MECCO Warehouse Management System
+    </p>
+  </div>
+</div>

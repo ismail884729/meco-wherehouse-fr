@@ -1,0 +1,13 @@
+<!-- 'router-outlet' is not a known element error fix suggestion -->
+<!-- Make sure RouterModule is imported in your AppModule -->
+<!-- Example: -->
+<!-- import { RouterModule } from '@angular/router'; -->
+<!-- @NgModule({ imports: [RouterModule], ... }) -->
+<!-- Fix steps: -->
+<!-- 1. If 'router-outlet' is an Angular component, verify it's part of this module. -->
+<!-- 2. If 'router-outlet' is a Web Component, add 'CUSTOM_ELEMENTS_SCHEMA' to '@NgModule.schemas' to suppress this message. -->
+
+<!-- FIX: 'router-outlet' is not a known element error
+1. If 'router-outlet' is an Angular component, verify it is part of this module (import RouterModule in AppModule).
+2. If 'router-outlet' is a Web Component, add 'CUSTOM_ELEMENTS_SCHEMA' to '@NgModule.schemas' of this component to suppress this message. -->
+<router-outlet></router-outlet>

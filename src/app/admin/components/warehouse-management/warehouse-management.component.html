@@ -1,0 +1,205 @@
+<div class="wm-container">
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="wm-alert wm-alert--error">
+    <span class="wm-alert__icon">⚠️</span>
+    <span class="wm-alert__text">{{ errorMessage }}</span>
+    <button (click)="errorMessage = ''" class="wm-alert__close">✕</button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="wm-loading">
+    <div class="wm-spinner"></div>
+    <p>Loading warehouses...</p>
+  </div>
+
+  <!-- Header with Controls -->
+  <div class="wm-header">
+    <div class="wm-stats">
+      <div class="wm-stat">
+        <span class="wm-stat__value">{{ warehouses.length }}</span>
+        <span class="wm-stat__label">Total Warehouses</span>
+      </div>
+      <div class="wm-stat">
+        <span class="wm-stat__value">{{ activeWarehousesCount }}</span>
+        <span class="wm-stat__label">Active</span>
+      </div>
+    </div>
+    <div class="wm-controls">
+      <button class="wm-btn-view" [class.active]="viewMode === 'grid'" (click)="viewMode = 'grid'">
+        ⚙️ Grid
+      </button>
+      <button class="wm-btn-view" [class.active]="viewMode === 'list'" (click)="viewMode = 'list'">
+        📋 List
+      </button>
+      <button (click)="openAddForm()" class="wm-btn-add" [disabled]="isLoading">
+        <span>➕</span> Add Warehouse
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="wm-filters">
+    <div class="wm-filter-item">
+      <input
+        type="text"
+        placeholder="Search by name, location or description..."
+        [(ngModel)]="searchQuery"
+        (change)="applyFilters()"
+        class="wm-search"
+      />
+    </div>
+    <div class="wm-filter-item">
+      <select [(ngModel)]="selectedStatus" (change)="applyFilters()" class="wm-select">
+        <option value="All">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Grid View -->
+  <div *ngIf="viewMode === 'grid'" class="wm-grid">
+    <div *ngFor="let warehouse of getPaginatedWarehouses()" class="wm-card">
+      <div class="wm-card__header">
+        <h3 class="wm-card__title">{{ warehouse.name }}</h3>
+        <span class="wm-badge" [ngClass]="getStatusColor(warehouse.is_active)">{{ getStatusText(warehouse.is_active) }}</span>
+      </div>
+
+      <div class="wm-card__info">
+        <div class="wm-info-item">
+          <span class="wm-info-label">📍 Location</span>
+          <span class="wm-info-value">{{ warehouse.location }}</span>
+        </div>
+        <div class="wm-info-item">
+          <span class="wm-info-label">📝 Description</span>
+          <span class="wm-info-value">{{ warehouse.description }}</span>
+        </div>
+        <div class="wm-info-item">
+          <span class="wm-info-label">📅 Created</span>
+          <span class="wm-info-value">{{ warehouse.created_at | date: 'short' }}</span>
+        </div>
+      </div>
+
+      <div class="wm-card__actions">
+        <button (click)="openEditForm(warehouse)" class="wm-btn wm-btn--edit" [disabled]="isLoading">✏️ Edit</button>
+        <button (click)="deleteWarehouse(warehouse)" class="wm-btn wm-btn--delete" [disabled]="isLoading">🗑️ Deactivate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- List View -->
+  <div *ngIf="viewMode === 'list'" class="wm-table-container">
+    <table class="wm-table">
+      <thead>
+        <tr>
+          <th>Warehouse Name</th>
+          <th>Location</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let warehouse of getPaginatedWarehouses()" class="wm-table__row">
+          <td class="wm-table__cell wm-table__cell--bold">{{ warehouse.name }}</td>
+          <td class="wm-table__cell">{{ warehouse.location }}</td>
+          <td class="wm-table__cell">{{ warehouse.description }}</td>
+          <td class="wm-table__cell">
+            <span class="wm-badge" [ngClass]="getStatusColor(warehouse.is_active)">
+              {{ getStatusText(warehouse.is_active) }}
+            </span>
+          </td>
+          <td class="wm-table__cell">{{ warehouse.created_at | date: 'short' }}</td>
+          <td class="wm-table__cell wm-table__cell--actions">
+            <button (click)="openEditForm(warehouse)" class="wm-btn wm-btn--edit" title="Edit" [disabled]="isLoading">✏️</button>
+            <button (click)="deleteWarehouse(warehouse)" class="wm-btn wm-btn--delete" title="Deactivate" [disabled]="isLoading">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="wm-pagination" *ngIf="getTotalPages() > 1">
+    <button (click)="previousPage()" [disabled]="currentPage === 1" class="wm-btn-pagination">
+      ← Previous
+    </button>
+    <span class="wm-pagination__info">
+      Page {{ currentPage }} of {{ getTotalPages() }}
+    </span>
+    <button (click)="nextPage()" [disabled]="currentPage === getTotalPages()" class="wm-btn-pagination">
+      Next →
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="filteredWarehouses.length === 0 && !isLoading" class="wm-empty">
+    <span class="wm-empty__icon">🏭</span>
+    <h3>No warehouses found</h3>
+    <p>Try adjusting your filters or add a new warehouse to get started.</p>
+  </div>
+
+  <!-- Add/Edit Form Modal -->
+  <div *ngIf="showForm" class="wm-modal-overlay" (click)="closeForm()">
+    <div class="wm-modal" (click)="$event.stopPropagation()">
+      <div class="wm-modal__header">
+        <h2>{{ isEditMode ? 'Edit Warehouse' : 'Add New Warehouse' }}</h2>
+        <button (click)="closeForm()" class="wm-modal__close">✕</button>
+      </div>
+
+      <form [formGroup]="warehouseForm" (ngSubmit)="onSubmit()" class="wm-form">
+        <div class="wm-form__group">
+          <label for="name">Warehouse Name</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="e.g., Main Warehouse"
+            class="wm-input"
+          />
+          <div *ngIf="warehouseForm.get('name')?.invalid && warehouseForm.get('name')?.touched" class="wm-error">
+            Name is required and must be at least 3 characters
+          </div>
+        </div>
+
+        <div class="wm-form__group">
+          <label for="location">Location</label>
+          <input
+            id="location"
+            type="text"
+            formControlName="location"
+            placeholder="e.g., Dar es Salaam"
+            class="wm-input"
+          />
+          <div *ngIf="warehouseForm.get('location')?.invalid && warehouseForm.get('location')?.touched" class="wm-error">
+            Location is required (min 3 characters)
+          </div>
+        </div>
+
+        <div class="wm-form__group">
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            placeholder="Enter warehouse description..."
+            class="wm-input wm-textarea"
+            rows="4"
+          ></textarea>
+          <div *ngIf="warehouseForm.get('description')?.invalid && warehouseForm.get('description')?.touched" class="wm-error">
+            Description is required
+          </div>
+        </div>
+
+        <div class="wm-form__actions">
+          <button type="button" (click)="closeForm()" class="wm-btn wm-btn--secondary" [disabled]="isLoading">
+            Cancel
+          </button>
+          <button type="submit" [disabled]="warehouseForm.invalid || isLoading" class="wm-btn wm-btn--primary">
+            {{ isLoading ? 'Processing...' : (isEditMode ? 'Update Warehouse' : 'Add Warehouse') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,65 @@
+<div class="admin-container">
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" [class.admin-sidebar--closed]="!sidebarOpen">
+    <div class="admin-sidebar__header">
+      <a href="/admin" class="admin-logo">
+        <span class="admin-logo__icon">⚙️</span>
+        <span class="admin-logo__text" *ngIf="sidebarOpen">MECCO Admin</span>
+      </a>
+      <button (click)="toggleSidebar()" class="admin-sidebar__toggle">
+        <svg *ngIf="sidebarOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <svg *ngIf="!sidebarOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="admin-nav">
+      <a
+        *ngFor="let item of menuItems"
+        [routerLink]="item.route"
+        [class.admin-nav__item--active]="activeMenu === item.id"
+        (click)="selectMenu(item.id)"
+        class="admin-nav__item"
+      >
+        <span class="admin-nav__icon">{{ item.icon }}</span>
+        <span class="admin-nav__label" *ngIf="sidebarOpen">{{ item.label }}</span>
+      </a>
+    </nav>
+
+    <div class="admin-sidebar__footer">
+      <button (click)="logout()" class="admin-btn-logout" *ngIf="sidebarOpen">
+        <span>🚪</span> Logout
+      </button>
+      <button (click)="logout()" class="admin-btn-logout admin-btn-logout--icon" *ngIf="!sidebarOpen">
+        🚪
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <!-- Header -->
+    <header class="admin-header">
+      <div class="admin-header__title">
+        <h1>{{ activeMenuLabel }}</h1>
+      </div>
+      <div class="admin-header__controls">
+        <div class="admin-user-menu">
+          <span class="admin-user-avatar">A</span>
+          <span class="admin-user-name">{{ currentUser }}</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="admin-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

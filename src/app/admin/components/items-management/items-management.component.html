@@ -1,0 +1,393 @@
+<div class="im-container">
+  <!-- Error Alert Banner -->
+  <div *ngIf="errorMessage" class="im-alert im-alert--error">
+    <span class="im-alert__message">{{ errorMessage }}</span>
+    <button (click)="errorMessage = ''" class="im-alert__close">✕</button>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="isLoading" class="im-loading">
+    <div class="im-spinner"></div>
+    <p>Loading items...</p>
+  </div>
+
+  <!-- Header with Statistics -->
+  <div class="im-header" *ngIf="!isLoading">
+    <div class="im-stats">
+      <div class="im-stat">
+        <span class="im-stat__value">{{ items.length }}</span>
+        <span class="im-stat__label">Total Items</span>
+      </div>
+      <div class="im-stat">
+        <span class="im-stat__value">{{ getActiveItemsCount() }}</span>
+        <span class="im-stat__label">Active Items</span>
+      </div>
+      <div class="im-stat im-stat--alert">
+        <span class="im-stat__value">{{ getLowStockCount() }}</span>
+        <span class="im-stat__label">Low Stock</span>
+      </div>
+      <div class="im-stat im-stat--error">
+        <span class="im-stat__value">{{ getOutOfStockCount() }}</span>
+        <span class="im-stat__label">Out of Stock</span>
+      </div>
+    </div>
+    <button (click)="openAddForm()" [disabled]="isLoading" class="im-btn-add">
+      <span>➕</span> Add Item
+    </button>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="im-filters" *ngIf="!isLoading">
+    <div class="im-filter-item">
+      <input
+        type="text"
+        placeholder="Search by name or code..."
+        [(ngModel)]="searchQuery"
+        (change)="applyFilters()"
+        class="im-search"
+      />
+    </div>
+    <div class="im-filter-item">
+      <select [(ngModel)]="selectedCategory" (change)="applyFilters()" class="im-select">
+        <option value="All">All Categories</option>
+        <option *ngFor="let category of categories">{{ category }}</option>
+      </select>
+    </div>
+    <div class="im-filter-item">
+      <select [(ngModel)]="selectedStatus" (change)="applyFilters()" class="im-select">
+        <option value="All">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+        <option value="Low Stock">Low Stock</option>
+        <option value="Out of Stock">Out of Stock</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Items Table -->
+  <div class="im-table-container" *ngIf="!isLoading">
+    <table class="im-table" *ngIf="filteredItems.length > 0">
+      <thead>
+        <tr>
+          <th>Item Name</th>
+          <th>Item Code</th>
+          <th>Category</th>
+          <th>Quantity</th>
+          <th>Min Level</th>
+          <th>Warehouse</th>
+          <th>Status</th>
+          <th>Created Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of getPaginatedItems()" class="im-table__row">
+          <td class="im-table__cell im-table__cell--bold">{{ item.item_name }}</td>
+          <td class="im-table__cell im-table__cell--code">{{ item.item_code }}</td>
+          <td class="im-table__cell">
+            <span class="im-badge-category">{{ item.category }}</span>
+          </td>
+          <td class="im-table__cell im-table__cell--number">
+            {{ item.quantity | number }}
+          </td>
+          <td class="im-table__cell im-table__cell--number">{{ item.minimum_stock_level }}</td>
+          <td class="im-table__cell">{{ item.warehouse_id }}</td>
+          <td class="im-table__cell">
+            <span class="im-badge" [ngClass]="getStatusColor(item)">
+              {{ getItemStatus(item) }}
+            </span>
+          </td>
+          <td class="im-table__cell im-table__cell--date">
+            {{ item.created_at | date: 'short' }}
+          </td>
+          <td class="im-table__cell im-table__cell--actions">
+            <button 
+              (click)="openEditForm(item)" 
+              [disabled]="isLoading"
+              class="im-btn im-btn--edit" 
+              title="Edit">
+              ✏️
+            </button>
+            <button 
+              (click)="deleteItem(item)" 
+              [disabled]="isLoading"
+              class="im-btn im-btn--delete" 
+              title="Deactivate">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty State -->
+    <div *ngIf="filteredItems.length === 0" class="im-empty">
+      <span class="im-empty__icon">📦</span>
+      <h3>No items found</h3>
+      <p>Try adjusting your filters or add a new item to get started.</p>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  <div class="im-pagination" *ngIf="getTotalPages() > 1 && !isLoading">
+    <button (click)="previousPage()" [disabled]="currentPage === 1" class="im-btn-pagination">
+      ← Previous
+    </button>
+    <span class="im-pagination__info">
+      Page {{ currentPage }} of {{ getTotalPages() }}
+    </span>
+    <button (click)="nextPage()" [disabled]="currentPage === getTotalPages()" class="im-btn-pagination">
+      Next →
+    </button>
+  </div>
+
+  <!-- Add/Edit Form Modal -->
+  <div *ngIf="showForm" class="im-modal-overlay" (click)="closeForm()">
+    <div class="im-modal" (click)="$event.stopPropagation()">
+      <div class="im-modal__header">
+        <h2>{{ isEditMode ? 'Edit Item' : 'Add New Item' }}</h2>
+        <button (click)="closeForm()" class="im-modal__close">✕</button>
+      </div>
+
+      <form [formGroup]="itemForm" (ngSubmit)="onSubmit()" class="im-form">
+        <!-- Row 1: Name and Code -->
+        <div class="im-form__row">
+          <div class="im-form__group">
+            <label for="item_name">Item Name *</label>
+            <input
+              id="item_name"
+              type="text"
+              formControlName="item_name"
+              placeholder="e.g., Industrial Control Panel"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('item_name')?.invalid && itemForm.get('item_name')?.touched" class="im-error">
+              Name is required (min 3 characters)
+            </div>
+          </div>
+
+          <div class="im-form__group">
+            <label for="category">Category *</label>
+            <select id="category" formControlName="category" class="im-input">
+              <option *ngFor="let cat of categories">{{ cat }}</option>
+            </select>
+            <div *ngIf="itemForm.get('category')?.invalid && itemForm.get('category')?.touched" class="im-error">
+              Category is required
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Unit and Barcode -->
+        <div class="im-form__row">
+          <div class="im-form__group">
+            <label for="unit">Unit *</label>
+            <input
+              id="unit"
+              type="text"
+              formControlName="unit"
+              placeholder="e.g., pcs, kg, m"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('unit')?.invalid && itemForm.get('unit')?.touched" class="im-error">
+              Unit is required
+            </div>
+          </div>
+
+          <div class="im-form__group">
+            <label for="barcode">Barcode</label>
+            <input
+              id="barcode"
+              type="text"
+              formControlName="barcode"
+              placeholder="Leave blank for auto-generation"
+              class="im-input"
+            />
+          </div>
+        </div>
+
+        <!-- Row 3: Stock Levels -->
+        <div class="im-form__row">
+          <div class="im-form__group">
+            <label for="minimum_stock_level">Minimum Stock Level *</label>
+            <input
+              id="minimum_stock_level"
+              type="number"
+              formControlName="minimum_stock_level"
+              placeholder="10"
+              min="0"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('minimum_stock_level')?.invalid && itemForm.get('minimum_stock_level')?.touched" class="im-error">
+              Minimum stock is required
+            </div>
+          </div>
+
+          <div class="im-form__group">
+            <label for="warehouse_id">Warehouse *</label>
+            <input
+              id="warehouse_id"
+              type="text"
+              formControlName="warehouse_id"
+              placeholder="e.g., WH-001"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('warehouse_id')?.invalid && itemForm.get('warehouse_id')?.touched" class="im-error">
+              Warehouse is required
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4: Location Details -->
+        <div class="im-form__row">
+          <div class="im-form__group">
+            <label for="shelf">Shelf *</label>
+            <input
+              id="shelf"
+              type="text"
+              formControlName="shelf"
+              placeholder="e.g., A1"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('shelf')?.invalid && itemForm.get('shelf')?.touched" class="im-error">
+              Shelf is required
+            </div>
+          </div>
+
+          <div class="im-form__group">
+            <label for="rack">Rack *</label>
+            <input
+              id="rack"
+              type="text"
+              formControlName="rack"
+              placeholder="e.g., R1"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('rack')?.invalid && itemForm.get('rack')?.touched" class="im-error">
+              Rack is required
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 5: Bin Location and Unit Cost -->
+        <div class="im-form__row">
+          <div class="im-form__group">
+            <label for="bin_location">Bin Location *</label>
+            <input
+              id="bin_location"
+              type="text"
+              formControlName="bin_location"
+              placeholder="e.g., 001"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('bin_location')?.invalid && itemForm.get('bin_location')?.touched" class="im-error">
+              Bin location is required
+            </div>
+          </div>
+
+          <div class="im-form__group">
+            <label for="unit_cost">Unit Cost ($) *</label>
+            <input
+              id="unit_cost"
+              type="number"
+              formControlName="unit_cost"
+              placeholder="0.00"
+              step="0.01"
+              min="0"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('unit_cost')?.invalid && itemForm.get('unit_cost')?.touched" class="im-error">
+              Unit cost is required
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 6: Purchase Info -->
+        <div class="im-form__row">
+          <div class="im-form__group">
+            <label for="purchase_request_no">Purchase Request # *</label>
+            <input
+              id="purchase_request_no"
+              type="text"
+              formControlName="purchase_request_no"
+              placeholder="e.g., PR-2024-001"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('purchase_request_no')?.invalid && itemForm.get('purchase_request_no')?.touched" class="im-error">
+              PR# is required
+            </div>
+          </div>
+
+          <div class="im-form__group">
+            <label for="purchase_order_no">Purchase Order # *</label>
+            <input
+              id="purchase_order_no"
+              type="text"
+              formControlName="purchase_order_no"
+              placeholder="e.g., PO-2024-001"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('purchase_order_no')?.invalid && itemForm.get('purchase_order_no')?.touched" class="im-error">
+              PO# is required
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 7: Asset and Supplier -->
+        <div class="im-form__row">
+          <div class="im-form__group">
+            <label for="asset_id">Asset ID *</label>
+            <input
+              id="asset_id"
+              type="text"
+              formControlName="asset_id"
+              placeholder="e.g., AST-2024-001"
+              class="im-input"
+            />
+            <div *ngIf="itemForm.get('asset_id')?.invalid && itemForm.get('asset_id')?.touched" class="im-error">
+              Asset ID is required
+            </div>
+          </div>
+
+          <div class="im-form__group">
+            <label for="supplier_id">Supplier ID</label>
+            <input
+              id="supplier_id"
+              type="text"
+              formControlName="supplier_id"
+              placeholder="e.g., SUP-001 (optional)"
+              class="im-input"
+            />
+          </div>
+        </div>
+
+        <!-- Row 8: Description -->
+        <div class="im-form__group">
+          <label for="description">Description *</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            placeholder="Detailed description of the item..."
+            class="im-textarea"
+            rows="3"
+          ></textarea>
+          <div *ngIf="itemForm.get('description')?.invalid && itemForm.get('description')?.touched" class="im-error">
+            Description is required
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="im-form__actions">
+          <button type="button" (click)="closeForm()" class="im-btn im-btn--secondary">
+            Cancel
+          </button>
+          <button 
+            type="submit" 
+            [disabled]="itemForm.invalid || isLoading" 
+            class="im-btn im-btn--primary">
+            {{ isEditMode ? 'Update Item' : 'Add Item' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

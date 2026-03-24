@@ -1,0 +1,212 @@
+<div class="user-management">
+  <!-- Error Message -->
+  <div *ngIf="errorMessage" class="um-alert um-alert--error">
+    <span class="um-alert__icon">⚠️</span>
+    <span class="um-alert__text">{{ errorMessage }}</span>
+    <button (click)="errorMessage = ''" class="um-alert__close">✕</button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="um-loading">
+    <div class="um-spinner"></div>
+    <p>Loading users...</p>
+  </div>
+
+  <!-- Header with Add Button -->
+  <div class="um-header">
+    <div class="um-stats">
+      <div class="um-stat">
+        <span class="um-stat__value">{{ users.length }}</span>
+        <span class="um-stat__label">Total Users</span>
+      </div>
+      <div class="um-stat">
+        <span class="um-stat__value">{{ activeUsersCount }}</span>
+        <span class="um-stat__label">Active Users</span>
+      </div>
+    </div>
+    <button (click)="openAddForm()" class="um-btn-add" [disabled]="isLoading">
+      <span>➕</span> Add New User
+    </button>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="um-filters">
+    <div class="um-filter-item">
+      <input
+        type="text"
+        placeholder="Search by name, username, or email..."
+        [(ngModel)]="searchQuery"
+        (change)="applyFilters()"
+        class="um-search"
+      />
+    </div>
+    <div class="um-filter-item">
+      <select [(ngModel)]="selectedRole" (change)="applyFilters()" class="um-select">
+        <option value="All">All Roles</option>
+        <option *ngFor="let role of roles">{{ role }}</option>
+      </select>
+    </div>
+    
+    <div class="um-filter-item">
+      <select [(ngModel)]="selectedStatus" (change)="applyFilters()" class="um-select">
+        <option value="All">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="um-table-container">
+    <table class="um-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of getPaginatedUsers()" class="um-table__row">
+          <td class="um-table__cell um-table__cell--name">
+            <span class="um-user-avatar">{{ user.full_name.charAt(0).toUpperCase() }}</span>
+            {{ user.full_name }}
+          </td>
+          <td class="um-table__cell">{{ user.username }}</td>
+          <td class="um-table__cell">{{ user.email }}</td>
+          <td class="um-table__cell">
+            <span class="um-badge" [ngClass]="getRoleColor(user.role)">{{ user.role }}</span>
+          </td>
+          <td class="um-table__cell">
+            <span class="um-badge" [ngClass]="getStatusColor(user.is_active)">
+              {{ getStatusText(user.is_active) }}
+            </span>
+          </td>
+          <td class="um-table__cell">{{ user.created_at | date: 'short' }}</td>
+          <td class="um-table__cell um-table__cell--actions">
+            <button (click)="openEditForm(user)" class="um-btn um-btn--edit" title="Edit" [disabled]="isLoading">
+              ✏️
+            </button>
+            <button (click)="deleteUser(user)" class="um-btn um-btn--delete" title="Deactivate" [disabled]="isLoading">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="um-pagination" *ngIf="getTotalPages() > 1">
+    <button (click)="previousPage()" [disabled]="currentPage === 1" class="um-btn-pagination">
+      ← Previous
+    </button>
+    <span class="um-pagination__info">
+      Page {{ currentPage }} of {{ getTotalPages() }}
+    </span>
+    <button (click)="nextPage()" [disabled]="currentPage === getTotalPages()" class="um-btn-pagination">
+      Next →
+    </button>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="filteredUsers.length === 0 && !isLoading" class="um-empty">
+    <span class="um-empty__icon">👤</span>
+    <h3>No users found</h3>
+    <p>Try adjusting your filters or add a new user to get started.</p>
+  </div>
+
+  <!-- Add/Edit Form Modal -->
+  <div *ngIf="showForm" class="um-modal-overlay" (click)="closeForm()">
+    <div class="um-modal" (click)="$event.stopPropagation()">
+      <div class="um-modal__header">
+        <h2>{{ isEditMode ? 'Edit User' : 'Add New User' }}</h2>
+        <button (click)="closeForm()" class="um-modal__close">✕</button>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="um-form">
+        <!-- Full Name -->
+        <div class="um-form__group">
+          <label for="full_name">Full Name</label>
+          <input
+            id="full_name"
+            type="text"
+            formControlName="full_name"
+            placeholder="Enter full name"
+            class="um-input"
+          />
+          <div *ngIf="userForm.get('full_name')?.invalid && userForm.get('full_name')?.touched" class="um-error">
+            Full name is required and must be at least 2 characters
+          </div>
+        </div>
+
+        <!-- Username -->
+        <div class="um-form__group">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            placeholder="Enter username"
+            [disabled]="isEditMode"
+            class="um-input"
+          />
+          <div *ngIf="userForm.get('username')?.invalid && userForm.get('username')?.touched" class="um-error">
+            Username is required and must be at least 3 characters
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="um-form__group">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="Enter email address"
+            class="um-input"
+          />
+          <div *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched" class="um-error">
+            Please enter a valid email address
+          </div>
+        </div>
+
+        <!-- Role -->
+        <div class="um-form__group">
+          <label for="role">Role</label>
+          <select id="role" formControlName="role" class="um-input">
+            <option *ngFor="let role of roles">{{ role }}</option>
+          </select>
+        </div>
+
+        <!-- Password (only for new users) -->
+        <div class="um-form__group" *ngIf="!isEditMode">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Enter password"
+            class="um-input"
+          />
+          <div *ngIf="userForm.get('password')?.invalid && userForm.get('password')?.touched" class="um-error">
+            Password is required and must be at least 6 characters
+          </div>
+        </div>
+
+        <div class="um-form__actions">
+          <button type="button" (click)="closeForm()" class="um-btn um-btn--secondary" [disabled]="isLoading">
+            Cancel
+          </button>
+          <button type="submit" [disabled]="userForm.invalid || isLoading" class="um-btn um-btn--primary">
+            {{ isLoading ? 'Processing...' : (isEditMode ? 'Update User' : 'Add User') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

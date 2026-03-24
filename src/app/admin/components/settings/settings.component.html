@@ -1,0 +1,309 @@
+<div class="settings-container">
+  <!-- Success Message -->
+  <div *ngIf="saveMessage" class="settings-message">
+    {{ saveMessage }}
+  </div>
+
+  <!-- Tabs Navigation -->
+  <div class="settings-tabs">
+    <button
+      (click)="selectTab('general')"
+      [class.active]="activeTab === 'general'"
+      class="settings-tab"
+    >
+      ⚙️ General
+    </button>
+    <button
+      (click)="selectTab('notifications')"
+      [class.active]="activeTab === 'notifications'"
+      class="settings-tab"
+    >
+      🔔 Notifications
+    </button>
+    <button
+      (click)="selectTab('security')"
+      [class.active]="activeTab === 'security'"
+      class="settings-tab"
+    >
+      🔒 Security
+    </button>
+    <button
+      (click)="selectTab('system')"
+      [class.active]="activeTab === 'system'"
+      class="settings-tab"
+    >
+      🖥️ System
+    </button>
+  </div>
+
+  <!-- General Settings -->
+  <div *ngIf="activeTab === 'general'" class="settings-content">
+    <div class="settings-section">
+      <h2>General Settings</h2>
+      <div class="settings-group">
+        <label>Company Name</label>
+        <input type="text" [(ngModel)]="companyName" class="settings-input" />
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-group">
+          <label>Timezone</label>
+          <select [(ngModel)]="timezone" class="settings-select">
+            <option *ngFor="let tz of timezones">{{ tz }}</option>
+          </select>
+        </div>
+
+        <div class="settings-group">
+          <label>Currency</label>
+          <select [(ngModel)]="currency" class="settings-select">
+            <option *ngFor="let curr of currencies">{{ curr }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-group">
+          <label>Language</label>
+          <select [(ngModel)]="language" class="settings-select">
+            <option *ngFor="let lang of languages">{{ lang }}</option>
+          </select>
+        </div>
+
+        <div class="settings-group">
+          <label>Date Format</label>
+          <select [(ngModel)]="dateFormat" class="settings-select">
+            <option *ngFor="let fmt of dateFormats">{{ fmt }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button (click)="saveSettings()" class="settings-btn settings-btn--primary">
+          💾 Save Changes
+        </button>
+        <button (click)="resetSettings()" class="settings-btn settings-btn--secondary">
+          🔄 Reset to Defaults
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Settings -->
+  <div *ngIf="activeTab === 'notifications'" class="settings-content">
+    <div class="settings-section">
+      <h2>Notification Settings</h2>
+
+      <div class="settings-group">
+        <div class="settings-toggle">
+          <label>Email Notifications</label>
+          <div class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="emailNotifications"
+              id="emailNotif"
+              class="toggle-input"
+            />
+            <label for="emailNotif" class="toggle-label"></label>
+          </div>
+        </div>
+        <p class="settings-help">Enable or disable all email notifications</p>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-group">
+        <div class="settings-toggle">
+          <label>Order Alerts</label>
+          <div class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="orderAlerts"
+              id="orderAlerts"
+              [disabled]="!emailNotifications"
+              class="toggle-input"
+            />
+            <label for="orderAlerts" class="toggle-label"></label>
+          </div>
+        </div>
+        <p class="settings-help">Get notified about new orders and updates</p>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-toggle">
+          <label>Inventory Alerts</label>
+          <div class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="inventoryAlerts"
+              id="inventoryAlerts"
+              [disabled]="!emailNotifications"
+              class="toggle-input"
+            />
+            <label for="inventoryAlerts" class="toggle-label"></label>
+          </div>
+        </div>
+        <p class="settings-help">Receive alerts for low stock items</p>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-toggle">
+          <label>System Alerts</label>
+          <div class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="systemAlerts"
+              id="systemAlerts"
+              [disabled]="!emailNotifications"
+              class="toggle-input"
+            />
+            <label for="systemAlerts" class="toggle-label"></label>
+          </div>
+        </div>
+        <p class="settings-help">Get notified about system updates and maintenance</p>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-group">
+        <label>Notification Frequency</label>
+        <select [(ngModel)]="notificationFrequency" class="settings-select" [disabled]="!emailNotifications">
+          <option *ngFor="let freq of notificationFrequencies">{{ freq }}</option>
+        </select>
+        <p class="settings-help">How often should you receive notification digests?</p>
+      </div>
+
+      <div class="settings-actions">
+        <button (click)="saveSettings()" class="settings-btn settings-btn--primary">
+          💾 Save Preferences
+        </button>
+        <button (click)="testEmailConfiguration()" class="settings-btn settings-btn--secondary">
+          📧 Send Test Email
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security Settings -->
+  <div *ngIf="activeTab === 'security'" class="settings-content">
+    <div class="settings-section">
+      <h2>Security Settings</h2>
+
+      <div class="settings-group">
+        <label>Session Timeout (minutes)</label>
+        <input type="number" [(ngModel)]="sessionTimeout" min="5" max="480" class="settings-input" />
+        <p class="settings-help">Users will be automatically logged out after this duration of inactivity</p>
+      </div>
+
+      <div class="settings-group">
+        <label>Password Expiry (days)</label>
+        <input type="number" [(ngModel)]="passwordExpiry" min="7" max="365" class="settings-input" />
+        <p class="settings-help">Users must change their password every X days</p>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-toggle">
+          <label>Two-Factor Authentication</label>
+          <div class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="twoFactorAuth" id="twoFA" class="toggle-input" />
+            <label for="twoFA" class="toggle-label"></label>
+          </div>
+        </div>
+        <p class="settings-help">Require 2FA for all user accounts</p>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-group">
+        <label>API Key Rotation (days)</label>
+        <input type="number" [(ngModel)]="apiKeyRotation" min="30" max="365" class="settings-input" />
+        <p class="settings-help">Automatically rotate API keys after this period</p>
+      </div>
+
+      <div class="settings-actions">
+        <button (click)="saveSettings()" class="settings-btn settings-btn--primary">
+          💾 Save Security Settings
+        </button>
+        <button (click)="generateNewApiKey()" class="settings-btn settings-btn--secondary">
+          🔑 Generate New API Key
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- System Settings -->
+  <div *ngIf="activeTab === 'system'" class="settings-content">
+    <div class="settings-section">
+      <h2>System Settings</h2>
+
+      <div class="settings-group">
+        <div class="settings-toggle">
+          <label>Maintenance Mode</label>
+          <div class="toggle-switch">
+            <input type="checkbox" [(ngModel)]="maintenanceMode" id="maintenanceMode" class="toggle-input" />
+            <label for="maintenanceMode" class="toggle-label"></label>
+          </div>
+        </div>
+        <p class="settings-help">Enable to prevent users from accessing the system during maintenance</p>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-group">
+        <div class="settings-toggle">
+          <label>Automatic Backups</label>
+          <div class="toggle-switch">
+            <input
+              type="checkbox"
+              [(ngModel)]="autoBackup"
+              id="autoBackup"
+              class="toggle-input"
+            />
+            <label for="autoBackup" class="toggle-label"></label>
+          </div>
+        </div>
+        <p class="settings-help">Automatically backup database and files</p>
+      </div>
+
+      <div class="settings-group" *ngIf="autoBackup">
+        <label>Backup Frequency</label>
+        <select [(ngModel)]="backupFrequency" class="settings-select">
+          <option *ngFor="let freq of backupFrequencies">{{ freq }}</option>
+        </select>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <div class="settings-group">
+        <label>Max Upload Size (MB)</label>
+        <input type="number" [(ngModel)]="maxUploadSize" min="5" max="1000" class="settings-input" />
+        <p class="settings-help">Maximum file size allowed for uploads</p>
+      </div>
+
+      <div class="settings-group">
+        <label>Allowed File Types</label>
+        <input
+          type="text"
+          [(ngModel)]="allowedFileTypes"
+          class="settings-input"
+          placeholder="pdf,doc,docx,xls,xlsx,jpg,png"
+        />
+        <p class="settings-help">Comma-separated file extensions (without dots)</p>
+      </div>
+
+      <div class="settings-actions">
+        <button (click)="saveSettings()" class="settings-btn settings-btn--primary">
+          💾 Save System Settings
+        </button>
+        <button (click)="downloadBackup()" class="settings-btn settings-btn--secondary">
+          ⬇️ Download Backup
+        </button>
+        <button (click)="exportData()" class="settings-btn settings-btn--secondary">
+          📊 Export Data
+        </button>
+        <button (click)="clearCache()" class="settings-btn settings-btn--secondary">
+          🗑️ Clear Cache
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
